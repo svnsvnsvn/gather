@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 # Determine if we're in production and need to serve static files
 PRODUCTION = os.environ.get('FLASK_ENV') == 'production'
-STATIC_FOLDER = '../web-app/dist' if PRODUCTION else None
+STATIC_FOLDER = '/app/web-app/dist' if PRODUCTION else None
 
 app = Flask(__name__, static_folder=STATIC_FOLDER)
 CORS(app)  # Enable CORS for all routes
@@ -135,15 +135,18 @@ def get_classes():
 if PRODUCTION:
     @app.route('/')
     def serve_react_app():
-        return send_from_directory(app.static_folder, 'index.html')
+        static_folder = app.static_folder or '/app/web-app/dist'
+        return send_from_directory(static_folder, 'index.html')
     
     @app.route('/<path:path>')
     def serve_static_files(path):
         # Try to serve the file, if not found serve React app (for client-side routing)
         try:
-            return send_from_directory(app.static_folder, path)
+            static_folder = app.static_folder or '/app/web-app/dist'
+            return send_from_directory(static_folder, path)
         except:
-            return send_from_directory(app.static_folder, 'index.html')
+            static_folder = app.static_folder or '/app/web-app/dist'
+            return send_from_directory(static_folder, 'index.html')
 
 if __name__ == '__main__':
     logger.info("Starting Waste Classifier API...")
