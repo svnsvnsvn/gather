@@ -6,7 +6,7 @@
 
 This is a waste classification system built to understand the complete ML pipeline from data exploration to web deployment. 
 
-[Try it here!](https://gather-production-2186.up.railway.app)
+[Try it here!](https://gather-ymwp.onrender.com)
 
 **Current Status**: 
 - Production ready classification system with 85%+ accuracy
