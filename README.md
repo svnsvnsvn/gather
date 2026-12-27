@@ -2,7 +2,7 @@
 
 Take a photo of something you're about to throw out. Gather tells you what it is and which bin it goes in.
 
-![Three pieces of trash on a cream table. Pink camera corners sit around a drink can and the answer under it says Metal](docs/gather.jpg)
+![Three pieces of trash on a cream table. A drink can is traced in pink and the answer under it says Metal](docs/gather.jpg)
 
 [Try it here](https://gather-ymwp.onrender.com). It runs on a free server that falls asleep, so the first load can take a minute.
 
@@ -11,6 +11,8 @@ Take a photo of something you're about to throw out. Gather tells you what it is
 Twelve things: batteries, food scraps, cardboard, paper, plastic, metal, clothes, shoes, trash and glass in brown, green or clear.
 
 It's a MobileNetV2 that already knew how to look at pictures. I retrained the end of it on about 12,400 photos of garbage and held back another 3,100 to test it on. It gets 95% of those right.
+
+The pink line around the trash is just for looks. The page finds the edge itself and the model never sees it.
 
 ## Where it falls apart
 
@@ -29,7 +31,7 @@ Some TrashNet photos are in my training data too, so the good numbers are probab
 
 The 4% is real though. TrashNet's trash is mostly chip bags, candy wrappers and crumpled napkins. My model mostly calls them metal or plastic. My best guess at why is that it learned what things are made of and "trash" isn't a material.
 
-When it's under 60% sure, the app puts a question mark on the answer. The egg carton on the front page is a good one to click.
+When it's under 60% sure, the app puts a question mark on the answer and the line around it stays dashed. The egg carton on the front page is a good one to click.
 
 ## How it got here
 

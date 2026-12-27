@@ -40,7 +40,7 @@ main {
   column-gap: 72px;
 }
 
-.finder {
+.thing {
   position: relative;
   display: block;
   width: 100%;
@@ -49,36 +49,48 @@ main {
   cursor: pointer;
 }
 
-.finder img { display: block; width: 100%; height: auto; }
+.thing img { display: block; width: 100%; height: auto; }
 
-button.finder img { transition: scale 0.25s ease-out; }
-button.finder:not([aria-pressed='true']):hover img { scale: 1.05; }
+button.thing img { transition: scale 0.25s ease-out; }
+button.thing:not([aria-pressed='true']):hover img { scale: 1.05; }
 
-.finder.own { width: auto; cursor: default; }
-.finder.own img { width: auto; max-width: 100%; height: 212px; object-fit: contain; }
+.thing.own { width: auto; cursor: default; }
+.thing.own img { width: auto; max-width: 100%; height: 212px; object-fit: contain; }
 
-.finder i {
+.trace {
   position: absolute;
-  width: 26px;
-  height: 26px;
-  border: solid var(--pink);
-  border-width: 5px 0 0 5px;
-  border-radius: 4px 0 0 0;
-  transition: translate 0.3s ease-out;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.finder i:nth-of-type(1) { top: -12px; left: -12px; --out: -8px -8px; --in: 8px 8px; }
-.finder i:nth-of-type(2) { top: -12px; right: -12px; rotate: 90deg; --out: 8px -8px; --in: -8px 8px; }
-.finder i:nth-of-type(3) { bottom: -12px; right: -12px; rotate: 180deg; --out: 8px 8px; --in: -8px -8px; }
-.finder i:nth-of-type(4) { bottom: -12px; left: -12px; rotate: 270deg; --out: -8px 8px; --in: 8px -8px; }
+.line {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
 
-/* loose when it's guessing, moving when it's looking */
-.finder.open i { translate: var(--out); }
-.finder.looking i { animation: focus 0.9s ease-in-out infinite alternate; }
-.finder.snug i { animation: snap 0.3s ease-out; }
+.tint { fill: var(--pink); mix-blend-mode: multiply; opacity: 0.7; animation: appear 0.5s 0.5s ease-out backwards; }
+.gloss { opacity: 0.85; animation: gloss 1.1s 0.55s ease-in-out both; }
 
-@keyframes focus { from { translate: var(--out); } to { translate: var(--in); } }
-@keyframes snap { from { translate: var(--out); } }
+/* sure: the line draws itself all the way around */
+.sure .line { stroke-dasharray: 100; animation: draw 0.8s ease-out; }
+
+/* guessing: it never closes */
+.guessing .line { stroke-dasharray: 1.6 1.5; animation: appear 0.4s ease-out; }
+
+.looking .line { stroke-dasharray: 1.6 1.5; animation: march 0.5s linear infinite; }
+.looking .gloss { animation: gloss 1.4s ease-in-out infinite; }
+
+.dragging main { background: var(--pink); }
+
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes march { to { stroke-dashoffset: -3.1; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes gloss { from { translate: 0 0; } to { translate: 190px 0; } }
 
 .answer {
   min-height: 168px;
@@ -140,8 +152,8 @@ footer a:hover { color: var(--leaf); }
 
   .table { height: 150px; }
   .table ul { column-gap: 26px; }
-  .finder.own img { height: 146px; }
-  .finder i { width: 20px; height: 20px; border-width: 4px 0 0 4px; }
+  .thing.own img { height: 146px; }
+  .line { stroke-width: 2.4; }
 
   .answer { min-height: 156px; margin-top: 26px; }
   h2 { font-size: 2.75rem; }
@@ -151,6 +163,7 @@ footer a:hover { color: var(--leaf); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .finder i, button.finder img { transition: none; }
-  .finder i { animation: none !important; }
+  button.thing img { transition: none; }
+  .trace * { animation: none !important; }
+  .gloss { display: none; }
 }

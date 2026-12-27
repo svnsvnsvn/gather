@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { kinds } from './kinds.js'
+import { outlineOf } from './outline.js'
 import { samples } from './samples.js'
 import './App.css'
 
@@ -29,14 +30,35 @@ async function readPhoto(file) {
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/jpeg', 0.92)
+    return { src: canvas.toDataURL('image/jpeg', 0.92), alt: 'your photo', shape: outlineOf(canvas) }
   } finally {
     URL.revokeObjectURL(url)
   }
 }
 
-// the camera corners from the logo
-const Corners = () => <><i /><i /><i /><i /></>
+// a line around the thing, then a gloss that slides over it. solid when the model is sure, dashed when it isn't
+function Trace({ shape, mood }) {
+  const { path, width = 100, height = 100 } = shape
+  return (
+    <svg className={`trace ${mood}`} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <clipPath id="thing"><path d={path} /></clipPath>
+      <linearGradient id="gloss">
+        <stop offset="0" stopColor="var(--pink)" stopOpacity="0" />
+        <stop offset="0.45" stopColor="var(--pink)" />
+        <stop offset="0.55" stopColor="var(--cream)" />
+        <stop offset="0.65" stopColor="var(--pink)" />
+        <stop offset="1" stopColor="var(--pink)" stopOpacity="0" />
+      </linearGradient>
+      <path className="tint" d={path} />
+      <g clipPath="url(#thing)">
+        <g transform="rotate(20 50 50)">
+          <rect className="gloss" x="-60" y="-50" width="60" height="200" fill="url(#gloss)" />
+        </g>
+      </g>
+      <path className="line" d={path} pathLength="100" />
+    </svg>
+  )
+}
 
 function Answer({ guesses }) {
   const [first, second] = guesses
@@ -78,20 +100,20 @@ function App() {
     setStatus('done')
   }
 
-  const sort = async (src) => {
+  const sort = async (mine) => {
     const turn = ++latest.current
-    setPhoto({ src, alt: 'your photo' })
+    setPhoto(mine)
     setStatus('looking')
     try {
       const res = await fetch(`${API_BASE}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: src }),
+        body: JSON.stringify({ image: mine.src }),
       })
       if (!res.ok) throw new Error(`predict said ${res.status}`)
       const data = await res.json()
       if (turn !== latest.current) return
-      setPhoto({ src, alt: 'your photo', guesses: data.all_predictions })
+      setPhoto({ ...mine, guesses: data.all_predictions })
       setStatus('done')
     } catch (err) {
       console.error(err)
@@ -111,13 +133,13 @@ function App() {
 
   const looking = status === 'looking' || status === 'slow'
   const settled = status === 'done' && photo.guesses[0].confidence >= SURE
-  const corners = dragging ? 'open' : looking ? 'looking' : settled ? 'snug' : 'open'
+  const mood = looking ? 'looking' : settled ? 'sure' : 'guessing'
 
   const own = !samples.includes(photo)
 
   return (
     <div
-      className="page"
+      className={dragging ? 'page dragging' : 'page'}
       onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false) }}
       onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files[0]) }}
@@ -130,9 +152,9 @@ function App() {
       <main>
         <div className="table">
           {own ? (
-            <div className={`finder own ${corners}`}>
+            <div className="thing own">
               <img src={photo.src} alt={photo.alt} />
-              <Corners />
+              <Trace key={mood} shape={photo.shape} mood={mood} />
             </div>
           ) : (
             <ul aria-label="Things to try">
@@ -140,12 +162,12 @@ function App() {
                 <li key={sample.src}>
                   <button
                     type="button"
-                    className={photo === sample ? `finder ${corners}` : 'finder'}
+                    className="thing"
                     aria-pressed={photo === sample}
                     onClick={() => show(sample)}
                   >
                     <img src={sample.src} alt={sample.alt} width="520" height="520" />
-                    {photo === sample && <Corners />}
+                    {photo === sample && <Trace shape={{ path: sample.outline }} mood={mood} />}
                   </button>
                 </li>
               ))}
@@ -182,7 +204,7 @@ function App() {
             onChange={(e) => { take(e.target.files[0]); e.target.value = '' }}
           />
           {status === 'failed' && own
-            ? <button type="button" onClick={() => sort(photo.src)}>Try again</button>
+            ? <button type="button" onClick={() => sort(photo)}>Try again</button>
             : <button type="button" onClick={() => input.current.click()}>Use my photo</button>}
           {own && (
             <button type="button" className="clear" onClick={() => show(samples[1])}>Clear</button>
